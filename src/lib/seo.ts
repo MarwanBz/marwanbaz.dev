@@ -3,11 +3,11 @@ import { SITE_URL } from './site'
 
 export const baseMetadata = {
   title: {
-    default: 'Marwan Baz | Frontend Developer & Product Engineer',
+    default: 'Marwan Baz | Web Dev & Techie',
     template: '%s | Marwan Baz'
   },
-  description: 'Marwan Baz (Marwan Bazghifan) - Frontend Developer and Product Engineer specializing in React, Next.js, and modern web technologies. Software builder passionate about creating beautiful, performant web interfaces.',
-  keywords: ['Frontend Developer', 'Product Engineer', 'React', 'Next.js', 'TypeScript', 'Software Builder', 'Web Development', 'Linux', 'Techie'],
+  description: 'I am Marwan, a web dev and techie who loves to work with computers and software. I build web apps with React, Next.js, and TypeScript.',
+  keywords: ['Web Developer', 'Techie', 'React', 'Next.js', 'TypeScript', 'Web Development', 'Portfolio', 'Software'],
   authors: [{ name: 'Marwan Baz', url: SITE_URL }],
   creator: 'Marwan Baz',
   metadataBase: new URL(SITE_URL),
