@@ -7,10 +7,12 @@ import { RevealOnScroll } from "@/components/reveal-on-scroll";
 import { XCard } from "@/components/x-card";
 import { profileData } from "@/data";
 import { formatDateLabel } from "@/lib/date";
-import { getFeaturedProjects, getLatestPosts } from "@/lib/cms/payload";
+import { getFeaturedProjects, getLatestPosts, getProjectBySlug } from "@/lib/cms/payload";
 import { getLatestXFeed } from "@/lib/x";
 
 export const dynamic = "force-dynamic";
+
+const HIGHLIGHTED_PROJECT_SLUG = "tawreed-plus";
 
 export const metadata: Metadata = {
   title: "Marwan Baz — Techie Who Loves Software",
@@ -33,13 +35,16 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [featuredProjects, latestPosts, xFeed] = await Promise.all([
-    getFeaturedProjects(4),
+  const [featuredProjects, latestPosts, xFeed, highlightedProject] = await Promise.all([
+    getFeaturedProjects(8),
     getLatestPosts(4),
     getLatestXFeed(),
+    getProjectBySlug(HIGHLIGHTED_PROJECT_SLUG),
   ]);
 
-  const projects = featuredProjects ?? [];
+  const projects = (featuredProjects ?? [])
+    .filter((project) => project.slug !== HIGHLIGHTED_PROJECT_SLUG)
+    .slice(0, 3);
   const posts = latestPosts ?? [];
   const xPosts = xFeed.posts;
 
@@ -71,7 +76,7 @@ export default async function Home() {
       </section>
 
       {/* Featured work */}
-      {projects.length > 0 && (
+      {(highlightedProject || projects.length > 0) && (
         <RevealOnScroll className="mt-16">
           <section>
             <div className="flex items-baseline justify-between">
@@ -84,45 +89,86 @@ export default async function Home() {
                 <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
-            <ul className="mt-3">
-              {projects.map((project) => (
-                <li
-                  key={project.id}
-                  className="border-t border-border last:border-b"
-                >
-                  <Link
-                    href={`/work/${project.slug}`}
-                    className="group flex items-start gap-4 py-5"
+
+            {highlightedProject && (
+              <Link
+                href={`/work/${highlightedProject.slug}`}
+                className="group mt-3 block overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/25"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border">
+                  {highlightedProject.imageUrl ? (
+                    <Image
+                      src={highlightedProject.imageUrl}
+                      alt=""
+                      fill
+                      sizes="(max-width: 672px) 100vw, 624px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                  ) : null}
+                  <span className="absolute left-3 top-3 rounded-full border border-border bg-card/90 px-2.5 py-0.5 text-xs font-medium text-muted-foreground backdrop-blur-sm">
+                    Featured
+                  </span>
+                </div>
+                <div className="px-5 py-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-medium transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                      {highlightedProject.title}
+                    </h3>
+                    <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                  </div>
+                  <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                    {highlightedProject.summary}
+                  </p>
+                  {highlightedProject.technologies.length > 0 && (
+                    <p className="mt-2 text-xs text-muted-foreground/70">
+                      {highlightedProject.technologies.slice(0, 4).join(" · ")}
+                    </p>
+                  )}
+                </div>
+              </Link>
+            )}
+
+            {projects.length > 0 && (
+              <ul className="mt-3">
+                {projects.map((project) => (
+                  <li
+                    key={project.id}
+                    className="border-t border-border last:border-b"
                   >
-                    {project.imageUrl ? (
-                      <Image
-                        src={project.imageUrl}
-                        alt=""
-                        width={64}
-                        height={64}
-                        className="mt-0.5 size-16 shrink-0 rounded-lg border border-border object-cover"
-                      />
-                    ) : null}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-3">
-                        <h3 className="font-medium transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                          {project.title}
-                        </h3>
-                        <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                        {project.summary}
-                      </p>
-                      {project.technologies.length > 0 && (
-                        <p className="mt-2 text-xs text-muted-foreground/70">
-                          {project.technologies.slice(0, 3).join(" · ")}
+                    <Link
+                      href={`/work/${project.slug}`}
+                      className="group flex items-start gap-4 py-5"
+                    >
+                      {project.imageUrl ? (
+                        <Image
+                          src={project.imageUrl}
+                          alt=""
+                          width={64}
+                          height={64}
+                          className="mt-0.5 size-16 shrink-0 rounded-lg border border-border object-cover"
+                        />
+                      ) : null}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-3">
+                          <h3 className="font-medium transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                            {project.title}
+                          </h3>
+                          <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                          {project.summary}
                         </p>
-                      )}
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                        {project.technologies.length > 0 && (
+                          <p className="mt-2 text-xs text-muted-foreground/70">
+                            {project.technologies.slice(0, 3).join(" · ")}
+                          </p>
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </RevealOnScroll>
       )}
