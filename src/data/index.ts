@@ -51,7 +51,6 @@ export interface UnifiedData {
   imageUrl: string;
   location: string;
   email: string;
-  availability?: string;
 
   // CV and Links
   cvUrl: string;
@@ -83,7 +82,6 @@ export const marwanData: UnifiedData = {
   imageUrl: "/assets/marwan_img.jpg",
   location: "127.0.0.1 | Remote",
   email: "marouane.bazghifan@gmail.com",
-  availability: "Available for new opportunities",
 
   // CV and Professional Links
   cvUrl: "/assets/Marwan_cv_2025.pdf",
@@ -925,7 +923,6 @@ export const profileData = {
   description: marwanData.description,
   imageUrl: marwanData.imageUrl,
   location: marwanData.location,
-  availability: marwanData.availability,
   email: marwanData.email,
   cvUrl: marwanData.cvUrl,
   cvLink: marwanData.cvLink,

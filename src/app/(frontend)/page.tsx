@@ -66,7 +66,7 @@ export default async function Home() {
           time to time I do some OSS: issues, enhancements, PRs :)
         </p>
         <p className="mt-3 text-sm text-muted-foreground/70">
-          {profileData.location} · {profileData.availability}
+          {profileData.location}
         </p>
       </section>
 
