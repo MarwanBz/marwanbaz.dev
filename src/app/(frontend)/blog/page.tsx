@@ -4,13 +4,15 @@ import type { Metadata } from "next";
 import { CmsError } from "@/components/cms-error";
 import { getPosts } from "@/lib/cms/payload";
 import { formatDateLabel } from "@/lib/date";
+import { createPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Writing",
   description: "Notes on web development, React, Next.js, and building products.",
-};
+  path: "/blog",
+});
 
 export default async function BlogPage() {
   const posts = await getPosts();

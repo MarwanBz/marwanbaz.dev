@@ -8,6 +8,7 @@ import { XCard } from "@/components/x-card";
 import { profileData } from "@/data";
 import { formatDateLabel } from "@/lib/date";
 import { getFeaturedProjects, getLatestPosts, getProjectBySlug } from "@/lib/cms/payload";
+import { SITE_URL } from "@/lib/site";
 import { getLatestXFeed } from "@/lib/x";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,10 @@ export const metadata: Metadata = {
     title: "Marwan Baz — Web Dev & Techie",
     description:
       "I am Marwan, a web dev and techie who loves to work with computers and software.",
+    url: SITE_URL,
+  },
+  alternates: {
+    canonical: SITE_URL,
   },
 };
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGE_ALT, OG_IMAGE_PATH, OG_IMAGE_SIZE } from './og'
 import { SITE_URL } from './site'
 
 export const baseMetadata = {
@@ -31,6 +32,8 @@ export function createPageMetadata(config: {
 }): Metadata {
   const { title, description, path, ogImage } = config
   const url = path ? `${SITE_URL}${path}` : SITE_URL
+  const image = ogImage ?? OG_IMAGE_PATH
+  const imageAlt = ogImage ? title : OG_IMAGE_ALT
 
   return {
     ...baseMetadata,
@@ -41,13 +44,13 @@ export function createPageMetadata(config: {
       title,
       description,
       url,
-      images: ogImage ? [{ url: ogImage, width: 1200, height: 630, alt: title }] : [],
+      images: [{ url: image, ...OG_IMAGE_SIZE, alt: imageAlt }],
     },
     twitter: {
       ...baseMetadata.twitter,
       title,
       description,
-      images: ogImage ? [ogImage] : [],
+      images: [image],
     },
     alternates: {
       canonical: url,

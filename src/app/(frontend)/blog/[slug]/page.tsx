@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 import { RemoteMdx } from '@/components/remote-mdx'
 import { getPostBySlug } from '@/lib/cms/payload'
 import { formatDateLabel } from '@/lib/date'
+import { OG_IMAGE_ALT, OG_IMAGE_PATH, OG_IMAGE_SIZE } from '@/lib/og'
 import { absoluteUrl } from '@/lib/site'
 
 export async function generateMetadata(
@@ -13,6 +14,9 @@ export async function generateMetadata(
   const params = await props.params
   const post = await getPostBySlug(params.slug)
   if (!post) return
+
+  const image = post.coverImage ? absoluteUrl(post.coverImage) : OG_IMAGE_PATH
+  const imageAlt = post.coverImage ? post.title : OG_IMAGE_ALT
 
   return {
     title: post.title,
@@ -23,22 +27,16 @@ export async function generateMetadata(
       type: 'article',
       publishedTime: post.date,
       url: absoluteUrl(`/blog/${post.slug}`),
-      images: post.coverImage
-        ? [
-            {
-              url: absoluteUrl(post.coverImage),
-              width: 1200,
-              height: 630,
-              alt: post.title,
-            },
-          ]
-        : [],
+      images: [{ url: image, ...OG_IMAGE_SIZE, alt: imageAlt }],
     },
     twitter: {
       card: 'summary_large_image',
       title: post.title,
       description: post.summary,
-      images: post.coverImage ? [absoluteUrl(post.coverImage)] : [],
+      images: [image],
+    },
+    alternates: {
+      canonical: absoluteUrl(`/blog/${post.slug}`),
     },
   }
 }
