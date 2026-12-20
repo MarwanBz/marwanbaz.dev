@@ -13,6 +13,7 @@ import { getLatestXFeed } from "@/lib/x";
 export const dynamic = "force-dynamic";
 
 const HIGHLIGHTED_PROJECT_SLUG = "tawreed-plus";
+const HOME_HIDDEN_PROJECT_SLUGS = new Set(["leapat-web-app", "deemat-mobile-app"]);
 
 export const metadata: Metadata = {
   title: "Marwan Baz — Techie Who Loves Software",
@@ -43,7 +44,11 @@ export default async function Home() {
   ]);
 
   const projects = (featuredProjects ?? [])
-    .filter((project) => project.slug !== HIGHLIGHTED_PROJECT_SLUG)
+    .filter(
+      (project) =>
+        project.slug !== HIGHLIGHTED_PROJECT_SLUG &&
+        !HOME_HIDDEN_PROJECT_SLUGS.has(project.slug)
+    )
     .slice(0, 3);
   const posts = latestPosts ?? [];
   const xPosts = xFeed.posts;
