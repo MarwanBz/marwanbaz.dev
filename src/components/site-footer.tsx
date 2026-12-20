@@ -21,6 +21,13 @@ export function SiteFooter() {
         </p>
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <a
+            href={profileData.twitterUrl}
+            {...externalLinkProps}
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            X
+          </a>
+          <a
             href={profileData.githubUrl}
             {...externalLinkProps}
             className="text-muted-foreground transition-colors hover:text-foreground"

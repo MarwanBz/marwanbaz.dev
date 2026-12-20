@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Marwan Baz | Web Dev & Techie",
     description: "I am Marwan, a web dev and techie who loves to work with computers and software.",
-    creator: "@marwanbaz"
+    creator: "@marwanbz_"
   },
   robots: {
     index: true,

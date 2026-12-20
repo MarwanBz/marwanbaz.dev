@@ -19,7 +19,7 @@ export const baseMetadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    creator: '@marwanbaz',
+    creator: '@marwanbz_',
   },
 }
 

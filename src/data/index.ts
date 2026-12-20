@@ -58,6 +58,7 @@ export interface UnifiedData {
   cvLink: string;
   githubUrl: string;
   linkedinUrl: string;
+  twitterUrl: string;
 
   // Skills and Technologies
   skills: string[];
@@ -90,6 +91,7 @@ export const marwanData: UnifiedData = {
     "https://drive.google.com/file/d/1EDrEKGQdEKTJzoNCJ-BiFzIWMV5UMSz9/view?usp=sharing",
   githubUrl: "https://github.com/marwanbz",
   linkedinUrl: "https://linkedin.com/in/marwanbz",
+  twitterUrl: "https://x.com/marwanbz_",
 
   // Skills and Technologies
   skills: [
@@ -127,7 +129,7 @@ export const marwanData: UnifiedData = {
   socials: [
     { platform: "linkedin", url: "https://linkedin.com/in/marwanbz" },
     { platform: "github", url: "https://github.com/marwanbz" },
-    { platform: "twitter", url: "" },
+    { platform: "twitter", url: "https://x.com/marwanbz_" },
   ],
 
   // Professional Experience (most recent first)
@@ -929,6 +931,7 @@ export const profileData = {
   cvLink: marwanData.cvLink,
   githubUrl: marwanData.githubUrl,
   linkedinUrl: marwanData.linkedinUrl,
+  twitterUrl: marwanData.twitterUrl,
   socials: marwanData.socials,
   experiences: marwanData.experiences,
   skills: marwanData.skills,

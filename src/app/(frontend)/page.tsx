@@ -4,9 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { RevealOnScroll } from "@/components/reveal-on-scroll";
+import { XCard } from "@/components/x-card";
 import { profileData } from "@/data";
 import { formatDateLabel } from "@/lib/date";
 import { getFeaturedProjects, getLatestPosts } from "@/lib/cms/payload";
+import { getLatestXFeed } from "@/lib/x";
 
 export const dynamic = "force-dynamic";
 
@@ -31,13 +33,15 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [featuredProjects, latestPosts] = await Promise.all([
+  const [featuredProjects, latestPosts, xFeed] = await Promise.all([
     getFeaturedProjects(4),
     getLatestPosts(4),
+    getLatestXFeed(),
   ]);
 
   const projects = featuredProjects ?? [];
   const posts = latestPosts ?? [];
+  const xPosts = xFeed.posts;
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pb-24">
@@ -160,6 +164,11 @@ export default async function Home() {
           </section>
         </RevealOnScroll>
       )}
+
+      {/* On X */}
+      <RevealOnScroll className="mt-16">
+        <XCard posts={xPosts} />
+      </RevealOnScroll>
     </main>
   );
 }
