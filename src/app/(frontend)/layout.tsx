@@ -7,6 +7,7 @@ import { ThemeProvider } from "next-themes";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { StructuredData } from "@/components/structured-data";
 import { SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
@@ -79,6 +80,7 @@ export default function RootLayout({
             <div className="flex-1">{children}</div>
             <SiteFooter />
           </div>
+          <StructuredData />
         </ThemeProvider>
         <Analytics />
       </body>
