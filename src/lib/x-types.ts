@@ -22,7 +22,7 @@ export type XPost = {
   quote: XQuotedPost | null;
 };
 
-export type XFeedSource = "x-api" | "public-feed" | "snapshot";
+export type XFeedSource = "x-api" | "self-hosted" | "public-feed" | "snapshot";
 
 export type XFeed = {
   posts: XPost[];
