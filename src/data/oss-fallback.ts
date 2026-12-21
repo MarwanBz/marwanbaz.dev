@@ -97,20 +97,6 @@ export const OSS_CURATED_PROJECTS: OssProject[] = [
     language: "TypeScript",
     pushedAt: "2026-12-21",
   },
-  {
-    name: "marwanbaz.dev",
-    url: "https://github.com/MarwanBz/marwanbaz.dev",
-    description: "This is my personal website & portfolio.",
-    language: "TypeScript",
-    pushedAt: "2026-12-21",
-  },
-  {
-    name: "weshah-cms-demo",
-    url: "https://github.com/MarwanBz/weshah-cms-demo",
-    description: "وشاح — Payload CMS demo for Saudi real estate developer.",
-    language: "CSS",
-    pushedAt: "2026-05-20",
-  },
 ];
 
 export const OSS_FALLBACK: OssActivity = {

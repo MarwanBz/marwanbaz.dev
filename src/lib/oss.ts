@@ -241,7 +241,7 @@ function getCachedOssActivity() {
 
   return unstable_cache(
     () => loadOssActivity(),
-    ["open-source", "v1", OSS_GITHUB_USER, mode],
+    ["open-source", "v2", OSS_GITHUB_USER, mode],
     {
       revalidate: OSS_REVALIDATE_SECONDS,
       tags: ["open-source"],
