@@ -10,7 +10,9 @@ export type { XFeed, XFeedSource, XMedia, XPost, XQuotedPost } from "@/lib/x-typ
 
 const X_REVALIDATE_SECONDS = 15 * 60;
 
-const FX_API_BASE = "https://api.fxtwitter.com";
+const FX_PUBLIC_API_BASE = "https://api.fxtwitter.com";
+// Optional self-hosted FxEmbed/FxTwitter-compatible API (e.g. a Cloudflare Worker).
+const FX_SELF_HOSTED_API_BASE = process.env.FX_API_BASE_URL?.trim() || "";
 const X_API_BASE = process.env.X_API_BASE_URL?.trim() || "https://api.x.com";
 
 // Numeric ID for @marwanbz_. Stable even if the handle changes.
@@ -429,10 +431,13 @@ function isOwnOriginalFxPost(status: FxStatus) {
   );
 }
 
-async function fetchFromFxTwitter(limit: number): Promise<XPost[]> {
+async function fetchFromFxTwitter(
+  apiBase: string,
+  limit: number
+): Promise<XPost[]> {
   const endpoint = new URL(
     `/2/profile/${encodeURIComponent(X_HANDLE)}/statuses`,
-    FX_API_BASE
+    apiBase
   );
   endpoint.searchParams.set("count", String(X_TIMELINE_PAGE_SIZE));
 
@@ -482,8 +487,25 @@ async function loadXFeed(limit: number): Promise<XFeed> {
     }
   }
 
+  if (FX_SELF_HOSTED_API_BASE) {
+    try {
+      const posts = await fetchFromFxTwitter(FX_SELF_HOSTED_API_BASE, limit);
+      if (posts.length > 0) {
+        return { posts, source: "self-hosted" };
+      }
+      console.warn(
+        "Self-hosted FxEmbed returned no posts — trying the public feed."
+      );
+    } catch (error) {
+      console.warn(
+        "Self-hosted FxEmbed request failed — trying the public feed.",
+        error
+      );
+    }
+  }
+
   try {
-    const posts = await fetchFromFxTwitter(limit);
+    const posts = await fetchFromFxTwitter(FX_PUBLIC_API_BASE, limit);
     if (posts.length > 0) {
       return { posts, source: "public-feed" };
     }
@@ -498,7 +520,11 @@ async function loadXFeed(limit: number): Promise<XFeed> {
 }
 
 function getCachedXFeed(limit: number) {
-  const mode = process.env.X_BEARER_TOKEN?.trim() ? "x-api" : "public";
+  const mode = process.env.X_BEARER_TOKEN?.trim()
+    ? "x-api"
+    : FX_SELF_HOSTED_API_BASE
+      ? `self-hosted:${FX_SELF_HOSTED_API_BASE}`
+      : "public";
 
   return unstable_cache(
     () => loadXFeed(limit),
@@ -515,8 +541,9 @@ function getCachedXFeed(limit: number) {
  *
  * Order of preference:
  * 1. Official X API when X_BEARER_TOKEN is set.
- * 2. Public FxTwitter feed (no key, best-effort).
- * 3. Bundled snapshot, so the card still shows real posts if upstream is down.
+ * 2. Self-hosted FxEmbed API when FX_API_BASE_URL is set.
+ * 3. Public FxTwitter feed (no key, best-effort).
+ * 4. Bundled snapshot, so the card still shows real posts if upstream is down.
  */
 export async function getLatestXFeed(
   limit = X_CARD_LIMIT
