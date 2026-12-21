@@ -8,7 +8,7 @@ It lives in `src/components/open-source-card.tsx`; data comes from `src/lib/oss.
 
 1. **Contributions** — a curated list of merged PRs and issues filed in other repositories (repo, title, status, month, repo stars).
 2. **More merged PRs** — a one-line count of the remaining merged PRs found on the GitHub account outside own repos (`+31 more merged PRs across 10 other repositories`).
-3. **Projects I maintain** — public projects from the account (`ilham-mcp`, `marwanbaz.dev`, `weshah-cms-demo`), with language and last push month.
+3. **Projects I maintain** — public projects from the account (`ilham-mcp`), with language and last push month.
 
 ## How it loads
 
