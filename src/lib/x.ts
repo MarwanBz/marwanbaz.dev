@@ -400,10 +400,12 @@ function normalizeFxPost(status: FxStatus): XPost | null {
   const id = normalizeString(status.id);
   const text = normalizeString(status.text);
   const createdAt = toIsoDateFromFxStatus(status);
-  const url = isHttpUrl(status.url)
-    ? status.url
-    : id
-      ? `https://x.com/${X_HANDLE}/status/${id}`
+  // Always link to the profile's own post: self-hosted FxEmbed scrubs the
+  // account's handle, producing URLs like https://x.com//status/<id>.
+  const url = id
+    ? `https://x.com/${X_HANDLE}/status/${id}`
+    : isHttpUrl(status.url)
+      ? status.url
       : null;
 
   if (!id || !text || !createdAt || !url) {
@@ -420,15 +422,26 @@ function normalizeFxPost(status: FxStatus): XPost | null {
   };
 }
 
+function hasRepostedBy(status: FxStatus) {
+  const repostedBy: unknown = status.reposted_by;
+
+  if (!repostedBy) {
+    return false;
+  }
+
+  return typeof repostedBy === "string"
+    ? repostedBy.trim().length > 0
+    : true;
+}
+
 function isOwnOriginalFxPost(status: FxStatus) {
   const screenName = normalizeString(status.author?.screen_name).toLowerCase();
+  // Self-hosted FxEmbed scrubs the authenticated account's screen_name from
+  // its own posts, so an empty handle on a non-repost belongs to the owner.
+  const isOwner = screenName === "" || screenName === X_HANDLE.toLowerCase();
 
   // Keep the card focused on original posts: no retweets or replies.
-  return (
-    screenName === X_HANDLE.toLowerCase() &&
-    !status.reposted_by &&
-    !status.replying_to
-  );
+  return isOwner && !hasRepostedBy(status) && !status.replying_to;
 }
 
 async function fetchFromFxTwitter(
@@ -528,7 +541,7 @@ function getCachedXFeed(limit: number) {
 
   return unstable_cache(
     () => loadXFeed(limit),
-    ["x-feed", X_HANDLE, String(limit), mode],
+    ["x-feed", "v2", X_HANDLE, String(limit), mode],
     {
       revalidate: X_REVALIDATE_SECONDS,
       tags: ["x-posts"],
