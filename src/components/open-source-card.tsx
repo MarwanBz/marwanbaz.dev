@@ -1,8 +1,20 @@
 import { ArrowUpRight, Star } from "lucide-react";
+import {
+  GoGitMerge,
+  GoGitPullRequest,
+  GoGitPullRequestClosed,
+  GoIssueClosed,
+  GoIssueOpened,
+} from "react-icons/go";
 
 import { OSS_GITHUB_URL } from "@/data/oss-fallback";
 import { formatDateLabel } from "@/lib/date";
-import type { OssActivity, OssContribution } from "@/lib/oss-types";
+import type {
+  OssActivity,
+  OssContribution,
+  OssContributionKind,
+  OssContributionStatus,
+} from "@/lib/oss-types";
 
 const externalLinkProps = {
   target: "_blank",
@@ -34,6 +46,38 @@ function statusLabel(contribution: OssContribution) {
   }
 
   return contribution.status === "open" ? "Open issue" : "Issue";
+}
+
+const mergedIconClass = "text-[#8250df] dark:text-[#a371f7]";
+const openIconClass = "text-[#1a7f37] dark:text-[#3fb950]";
+const closedIconClass = "text-[#cf222e] dark:text-[#f85149]";
+
+function ContributionTypeIcon({
+  kind,
+  status,
+}: {
+  kind: OssContributionKind;
+  status: OssContributionStatus;
+}) {
+  const className = "size-3.5 shrink-0";
+
+  if (kind === "pr") {
+    if (status === "merged") {
+      return <GoGitMerge className={`${className} ${mergedIconClass}`} aria-hidden="true" />;
+    }
+
+    if (status === "open") {
+      return <GoGitPullRequest className={`${className} ${openIconClass}`} aria-hidden="true" />;
+    }
+
+    return <GoGitPullRequestClosed className={`${className} ${closedIconClass}`} aria-hidden="true" />;
+  }
+
+  if (status === "open") {
+    return <GoIssueOpened className={`${className} ${openIconClass}`} aria-hidden="true" />;
+  }
+
+  return <GoIssueClosed className={`${className} ${mergedIconClass}`} aria-hidden="true" />;
 }
 
 export function OpenSourceCard({ activity }: { activity: OssActivity }) {
@@ -71,7 +115,7 @@ export function OpenSourceCard({ activity }: { activity: OssActivity }) {
                   {...externalLinkProps}
                   className="group block px-5 py-3.5"
                 >
-                  <div className="flex items-baseline justify-between gap-3 text-xs">
+                  <div className="flex items-center justify-between gap-3 text-xs">
                     <span className="flex min-w-0 items-center gap-2 font-mono text-muted-foreground">
                       <span className="truncate">{item.repo}</span>
                       {item.stars > 0 && (
@@ -81,7 +125,8 @@ export function OpenSourceCard({ activity }: { activity: OssActivity }) {
                         </span>
                       )}
                     </span>
-                    <span className="shrink-0 text-muted-foreground/80">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground/80">
+                      <ContributionTypeIcon kind={item.kind} status={item.status} />
                       {statusLabel(item)} ·{" "}
                       {formatDateLabel(item.date, "MMM yyyy")}
                     </span>
