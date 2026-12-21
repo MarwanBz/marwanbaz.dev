@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { OpenSourceCard } from "@/components/open-source-card";
 import { RevealOnScroll } from "@/components/reveal-on-scroll";
 import { XCard } from "@/components/x-card";
 import { profileData } from "@/data";
 import { formatDateLabel } from "@/lib/date";
 import { getFeaturedProjects, getLatestPosts, getProjectBySlug } from "@/lib/cms/payload";
+import { getOpenSourceActivity } from "@/lib/oss";
 import { SITE_URL } from "@/lib/site";
 import { getLatestXFeed } from "@/lib/x";
 
@@ -41,12 +43,14 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [featuredProjects, latestPosts, xFeed, highlightedProject] = await Promise.all([
-    getFeaturedProjects(8),
-    getLatestPosts(4),
-    getLatestXFeed(),
-    getProjectBySlug(HIGHLIGHTED_PROJECT_SLUG),
-  ]);
+  const [featuredProjects, latestPosts, xFeed, highlightedProject, ossActivity] =
+    await Promise.all([
+      getFeaturedProjects(8),
+      getLatestPosts(4),
+      getLatestXFeed(),
+      getProjectBySlug(HIGHLIGHTED_PROJECT_SLUG),
+      getOpenSourceActivity(),
+    ]);
 
   const projects = (featuredProjects ?? [])
     .filter(
@@ -182,6 +186,11 @@ export default async function Home() {
           </section>
         </RevealOnScroll>
       )}
+
+      {/* Open Source */}
+      <RevealOnScroll className="mt-16">
+        <OpenSourceCard activity={ossActivity} />
+      </RevealOnScroll>
 
       {/* Writing */}
       {posts.length > 0 && (
